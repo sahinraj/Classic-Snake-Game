@@ -31,7 +31,7 @@ struct SnakeGameView: View {
                 }
 
             if game.state.isGameOver {
-                Text("Game Over")
+                Text(game.state.food == nil ? "Board complete!" : "Game Over")
                     .font(.headline)
                     .foregroundStyle(.red)
             }
@@ -95,13 +95,15 @@ struct GameBoardView: View {
                 let background = Path(CGRect(origin: .zero, size: boardSize))
                 context.fill(background, with: .color(.black.opacity(0.05)))
 
-                let foodRect = CGRect(
-                    x: CGFloat(state.food.x) * cellSize,
-                    y: CGFloat(state.food.y) * cellSize,
-                    width: cellSize,
-                    height: cellSize
-                )
-                context.fill(Path(foodRect), with: .color(.red))
+                if let food = state.food {
+                    let foodRect = CGRect(
+                        x: CGFloat(food.x) * cellSize,
+                        y: CGFloat(food.y) * cellSize,
+                        width: cellSize,
+                        height: cellSize
+                    )
+                    context.fill(Path(foodRect), with: .color(.red))
+                }
 
                 for (index, segment) in state.snake.enumerated() {
                     let rect = CGRect(
