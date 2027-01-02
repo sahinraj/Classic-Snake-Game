@@ -36,6 +36,12 @@ This project is a clean, modern SwiftUI implementation of the classic Snake expe
 - Pause stops movement; Resume continues.
 - Restart resets the game from any state.
 
+## Automated regression tests
+
+On a Mac with Xcode selected, run `bash Tests/run.sh`. It compiles the actual
+game model and checks a move into the vacating tail, completion of a full board,
+and unchanged wall, pause and reversal behavior. The same checks run in CI.
+
 ## Screenshots
 Screenshots can be added here. Suggested shots:
 - Gameplay in progress

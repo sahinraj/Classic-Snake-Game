@@ -61,7 +61,7 @@ struct SnakeGameState {
 
     private(set) var snake: [GridPoint]
     private(set) var direction: SnakeDirection
-    private(set) var food: GridPoint
+    private(set) var food: GridPoint?
     private(set) var score: Int
     private(set) var isGameOver: Bool
     private(set) var isPaused: Bool
@@ -88,6 +88,7 @@ struct SnakeGameState {
         self.rng = LCRNG(seed: seed)
         self.food = GridPoint(x: 0, y: 0)
         self.food = spawnFood()
+        self.isGameOver = food == nil
     }
 
     mutating func reset(seed: UInt64) {
@@ -120,34 +121,32 @@ struct SnakeGameState {
             return
         }
 
-        if snake.contains(newHead) {
+        let grows = newHead == food
+        let occupied = grows ? snake[...] : snake.dropLast()
+        if occupied.contains(newHead) {
             isGameOver = true
             return
         }
 
         snake.insert(newHead, at: 0)
 
-        if newHead == food {
+        if grows {
             score += 1
             food = spawnFood()
+            isGameOver = food == nil
         } else {
             snake.removeLast()
         }
     }
 
-    private mutating func spawnFood() -> GridPoint {
-        let total = rows * cols
-        if snake.count >= total {
-            return GridPoint(x: 0, y: 0)
+    private mutating func spawnFood() -> GridPoint? {
+        let occupied = Set(snake)
+        let available = (0..<(rows * cols)).compactMap { index -> GridPoint? in
+            let point = GridPoint(x: index % cols, y: index / cols)
+            return occupied.contains(point) ? nil : point
         }
-
-        var candidate: GridPoint
-        repeat {
-            let index = rng.nextInt(upperBound: total)
-            candidate = GridPoint(x: index % cols, y: index / cols)
-        } while snake.contains(candidate)
-
-        return candidate
+        guard !available.isEmpty else { return nil }
+        return available[rng.nextInt(upperBound: available.count)]
     }
 }
 
